@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const depencence_1 = require("../depencence");
+const routerPlanet = (0, express_1.Router)();
+routerPlanet.post('/create', (req, res) => depencence_1.createPlanetController.run(req, res));
+routerPlanet.get('/all', (req, res) => depencence_1.getAllPlanetsController.run(req, res));
+routerPlanet.get('/:id', (req, res) => depencence_1.getPlanetByIdController.run(req, res));
+routerPlanet.get('/of-the-day', (req, res) => depencence_1.getPlanetOfTheDayController.run(req, res));
+exports.default = routerPlanet;

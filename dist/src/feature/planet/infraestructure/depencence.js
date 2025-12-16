@@ -1,0 +1,27 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getPlanetOfTheDayController = exports.getPlanetByIdController = exports.getAllPlanetsController = exports.createPlanetController = void 0;
+const database_conexion_1 = __importDefault(require("../../../core/database_conexion"));
+const createPlanet_usecase_1 = __importDefault(require("../application/usecase/createPlanet_usecase"));
+const getAllPlanets_usecase_1 = __importDefault(require("../application/usecase/getAllPlanets_usecase"));
+const getPlanetById_usecase_1 = __importDefault(require("../application/usecase/getPlanetById_usecase"));
+const getPlanetOfTheDay_usecase_1 = __importDefault(require("../application/usecase/getPlanetOfTheDay_usecase"));
+const createPlanet_controller_1 = __importDefault(require("./controller/createPlanet_controller"));
+const getAllPlanet_controller_1 = __importDefault(require("./controller/getAllPlanet_controller"));
+const getPlanetById_controller_1 = __importDefault(require("./controller/getPlanetById_controller"));
+const getPlanetOfTheDay_controller_1 = __importDefault(require("./controller/getPlanetOfTheDay_controller"));
+const MySQL_persistence_1 = __importDefault(require("./db/MySQL_persistence"));
+const uuidService_1 = __importDefault(require("./service/uuidService"));
+const persistence = new MySQL_persistence_1.default(database_conexion_1.default);
+const serviceUuid = new uuidService_1.default();
+const createPlanetusecase = new createPlanet_usecase_1.default(persistence, serviceUuid);
+const getAllPlanetsusecase = new getAllPlanets_usecase_1.default(persistence);
+const getPlanetByIdusecase = new getPlanetById_usecase_1.default(persistence);
+const getPlanetOfTheDayusecase = new getPlanetOfTheDay_usecase_1.default(persistence);
+exports.createPlanetController = new createPlanet_controller_1.default(createPlanetusecase);
+exports.getAllPlanetsController = new getAllPlanet_controller_1.default(getAllPlanetsusecase);
+exports.getPlanetByIdController = new getPlanetById_controller_1.default(getPlanetByIdusecase);
+exports.getPlanetOfTheDayController = new getPlanetOfTheDay_controller_1.default(getPlanetOfTheDayusecase);
