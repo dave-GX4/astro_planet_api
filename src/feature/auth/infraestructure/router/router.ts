@@ -8,4 +8,9 @@ routerAuth.post(
     (req: Request, res: Response) => createController.run(req, res)
 );
 
+routerAuth.post(
+    "/singup", 
+    (req: Request, res: Response) => createController.run(req, res)
+);
+
 export default routerAuth;
