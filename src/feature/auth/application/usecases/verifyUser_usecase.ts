@@ -1,6 +1,6 @@
 import UserRepository from "../../domain/auth_repository";
 import InvalidError from "../../domain/errors/invalidError";
-import ResponseUser from "../dto/resposeUser";
+import ResponseLogin from "../dto/resposeLogin";
 import EncryptService from "../service/encryptService";
 
 export default class VerifyUserUseCase {
@@ -9,24 +9,21 @@ export default class VerifyUserUseCase {
         private readonly encryptService: EncryptService,
     ) { }
 
-    async run(email: string, password: string): Promise<ResponseUser> {
+    async run(email: string, password: string): Promise<ResponseLogin> {
         const user = await this.repository.findUserByEmail(email);
         if (!user) {
-            throw new Error('User not found');
-        }
+            throw new Error('Usuario no encontrado');
+        } 
 
-        if (user.email.value !== email) {
-            throw new InvalidError('Invalid email');
-        }
-
-        const isPasswordValid = await this.encryptService.compare(password, user.password);
+        const isPasswordValid = await this.encryptService.compare(password, user.password.getValue());
         if (!isPasswordValid) {
-            throw new InvalidError('Invalid password');
+            throw new InvalidError('Contraseña invalida');
         }
 
         return {
+            id: user.id.getValue(),
             status: true,
-            message: 'User verified successfully',
+            message: 'Usuario verificado exitosamente',
         };
     }
 }

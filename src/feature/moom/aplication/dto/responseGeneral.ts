@@ -1,4 +1,4 @@
-export default interface ResponseUser {
+export default interface ResponseGeneral {
     status: boolean;
     message: string;
 }

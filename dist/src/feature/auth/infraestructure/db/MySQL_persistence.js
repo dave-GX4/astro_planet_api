@@ -5,26 +5,28 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const UserAlreadyExistsError_1 = __importDefault(require("../errors/UserAlreadyExistsError"));
 const DatabaseOperationError_1 = __importDefault(require("../errors/DatabaseOperationError"));
+const uuid_1 = __importDefault(require("../../domain/entitie/valueObjects/uuid"));
+const email_1 = __importDefault(require("../../domain/entitie/valueObjects/email"));
+const password_1 = __importDefault(require("../../domain/entitie/valueObjects/password"));
 class MySQLPersistence {
     constructor(pool) {
         this.pool = pool;
     }
     async createUser(user) {
-        const query = "INSERT INTO users (id, name, email, password) VALUES (?, ?, ?, ?)";
+        const query = "INSERT INTO users (id_user, name_user, email, password) VALUES (?, ?, ?, ?)";
         const values = [
-            user.id.value,
+            user.id.getValue(),
             user.name,
-            user.email,
-            user.password
+            user.email.getValue(),
+            user.password.getValue()
         ];
         try {
             await this.pool.execute(query, values);
-            return user;
         }
         catch (error) {
             const mysqlError = error;
             if (mysqlError.code === 'ER_DUP_ENTRY') {
-                throw new UserAlreadyExistsError_1.default(user.email.value);
+                throw new UserAlreadyExistsError_1.default(user.email.getValue());
             }
             throw new DatabaseOperationError_1.default(error);
         }
@@ -38,10 +40,15 @@ class MySQLPersistence {
                 return null;
             }
             const row = rows[0];
-            const user = (row.id,
-                row.name,
-                row.email,
-                row.password);
+            if (!row) {
+                throw new DatabaseOperationError_1.default("No se encontro el usuario");
+            }
+            const user = {
+                id: uuid_1.default.validate(row.id_user),
+                name: row.name_user,
+                email: email_1.default.validated(row.email),
+                password: password_1.default.validated(row.password)
+            };
             return user;
         }
         catch (error) {

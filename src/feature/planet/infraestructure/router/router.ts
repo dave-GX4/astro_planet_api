@@ -9,6 +9,11 @@ routerPlanet.post(
 );
 
 routerPlanet.get(
+    '/ofTheDay', 
+    (req: Request, res: Response) => getPlanetOfTheDayController.run(req, res)
+);
+
+routerPlanet.get(
     '/all', 
     (req: Request, res: Response) => getAllPlanetsController.run(req, res)
 );
@@ -16,11 +21,6 @@ routerPlanet.get(
 routerPlanet.get(
     '/:id', 
     (req: Request, res: Response) => getPlanetByIdController.run(req, res)
-);
-
-routerPlanet.get(
-    '/of-the-day', 
-    (req: Request, res: Response) => getPlanetOfTheDayController.run(req, res)
 );
 
 export default routerPlanet;

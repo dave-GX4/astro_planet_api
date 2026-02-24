@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+const planetExistError_1 = require("../errors/planetExistError");
 class GetPlanetOfTheDayController {
     constructor(getPlanetOfTheDayUseCase) {
         this.getPlanetOfTheDayUseCase = getPlanetOfTheDayUseCase;
@@ -10,17 +11,14 @@ class GetPlanetOfTheDayController {
             res.status(200).json(planet);
         }
         catch (error) {
-            const errorMessage = error instanceof Error ? error.message : "Unknown error";
-            if (errorMessage.includes("No planets available")) {
-                res.status(404).json({ error: errorMessage });
+            if (error instanceof planetExistError_1.PlanetExistError) {
+                res.status(404).json({ error: error.message });
             }
-            else {
-                console.error("Error in GetPlanetOfTheDayController:", error);
-                res.status(500).json({
-                    error: "Internal Server Error",
-                    details: errorMessage
-                });
-            }
+            res.status(500).json({
+                status: false,
+                message: "Error al obtener el planeta",
+                error: error
+            });
         }
     }
 }

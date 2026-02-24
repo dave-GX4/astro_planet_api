@@ -7,11 +7,13 @@ const class_transformer_1 = require("class-transformer");
 const requestLogin_1 = __importDefault(require("../validatorDTO/requestLogin"));
 const class_validator_1 = require("class-validator");
 const appError_1 = __importDefault(require("../errors/appError"));
+const invalidError_1 = __importDefault(require("../../domain/errors/invalidError"));
+const UserAlreadyExistsError_1 = __importDefault(require("../errors/UserAlreadyExistsError"));
 class VerifyUserController {
     constructor(useCase) {
         this.useCase = useCase;
     }
-    async handle(req, res) {
+    async run(req, res) {
         try {
             const dto = (0, class_transformer_1.plainToInstance)(requestLogin_1.default, req.body);
             const errors = await (0, class_validator_1.validate)(dto);
@@ -28,6 +30,18 @@ class VerifyUserController {
         catch (error) {
             if (error instanceof appError_1.default) {
                 return res.status(error.statusCode).json({
+                    status: false,
+                    message: error.message,
+                });
+            }
+            else if (error instanceof invalidError_1.default) {
+                return res.status(400).json({
+                    status: false,
+                    message: error.message,
+                });
+            }
+            else if (error instanceof UserAlreadyExistsError_1.default) {
+                return res.status(409).json({
                     status: false,
                     message: error.message,
                 });

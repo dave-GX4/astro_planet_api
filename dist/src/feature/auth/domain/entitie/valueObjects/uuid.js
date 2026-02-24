@@ -15,5 +15,8 @@ class Uuid {
         }
         return new Uuid(value);
     }
+    getValue() {
+        return this.value;
+    }
 }
 exports.default = Uuid;

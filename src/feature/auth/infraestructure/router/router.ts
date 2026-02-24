@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { createController } from "../dependence";
+import { createController, verifyController } from "../dependence";
 
 const routerAuth = Router();
 
@@ -10,7 +10,7 @@ routerAuth.post(
 
 routerAuth.post(
     "/singup", 
-    (req: Request, res: Response) => createController.run(req, res)
+    (req: Request, res: Response) => verifyController.run(req, res)
 );
 
 export default routerAuth;

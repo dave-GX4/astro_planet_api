@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const uuid_1 = __importDefault(require("../../domain/entitie/valueObjects/uuid"));
 const email_1 = __importDefault(require("../../domain/entitie/valueObjects/email"));
+const password_1 = __importDefault(require("../../domain/entitie/valueObjects/password"));
 class CreateUserUseCase {
     constructor(repository, uuidService, encryptService) {
         this.repository = repository;
@@ -13,19 +14,21 @@ class CreateUserUseCase {
     }
     async run(name, email, password) {
         const uuid = this.uuidService.generate();
-        const hashedPassword = await this.encryptService.hash(password);
-        const uuidValue = uuid_1.default.validate(uuid);
-        const emailValue = email_1.default.isValid(email);
+        const passwordValue = password_1.default.validated(password);
+        const uuidVO = uuid_1.default.validate(uuid);
+        const emailVO = email_1.default.validated(email);
+        const hashedPassword = await this.encryptService.hash(passwordValue.getValue());
+        const passwordVO = password_1.default.convert(hashedPassword);
         const user = {
-            id: uuidValue,
+            id: uuidVO,
             name,
-            email: emailValue,
-            password: hashedPassword
+            email: emailVO,
+            password: passwordVO
         };
         await this.repository.createUser(user);
         return {
             status: true,
-            message: 'User created successfully',
+            message: 'Usuario creado exitosamente',
         };
     }
 }

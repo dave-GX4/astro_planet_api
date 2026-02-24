@@ -7,6 +7,7 @@ const resquestRegistre_1 = __importDefault(require("../validatorDTO/resquestRegi
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const appError_1 = __importDefault(require("../errors/appError"));
+const invalidError_1 = __importDefault(require("../../domain/errors/invalidError"));
 class CreateUserController {
     constructor(createUseCase) {
         this.createUseCase = createUseCase;
@@ -28,6 +29,12 @@ class CreateUserController {
         catch (error) {
             if (error instanceof appError_1.default) {
                 return res.status(error.statusCode).json({
+                    status: false,
+                    message: error.message,
+                });
+            }
+            else if (error instanceof invalidError_1.default) {
+                return res.status(400).json({
                     status: false,
                     message: error.message,
                 });

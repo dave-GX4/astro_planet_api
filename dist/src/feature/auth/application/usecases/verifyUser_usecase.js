@@ -12,18 +12,16 @@ class VerifyUserUseCase {
     async run(email, password) {
         const user = await this.repository.findUserByEmail(email);
         if (!user) {
-            throw new Error('User not found');
+            throw new Error('Usuario no encontrado');
         }
-        if (user.email.value !== email) {
-            throw new invalidError_1.default('Invalid email');
-        }
-        const isPasswordValid = await this.encryptService.compare(password, user.password);
+        const isPasswordValid = await this.encryptService.compare(password, user.password.getValue());
         if (!isPasswordValid) {
-            throw new invalidError_1.default('Invalid password');
+            throw new invalidError_1.default('Contraseña invalida');
         }
         return {
+            id: user.id.getValue(),
             status: true,
-            message: 'User verified successfully',
+            message: 'Usuario verificado exitosamente',
         };
     }
 }

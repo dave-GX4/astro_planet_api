@@ -2,25 +2,29 @@ import { Pool, RowDataPacket } from "mysql2/promise";
 import PlanetRepository from "../../domain/planet_repository";
 import Planet from "../../domain/entitie/planet";
 import { DatabaseError } from "../errors/databaseError";
-import { PlanetAlreadyExistsError } from "../errors/existError";
+import { PlanetExistError } from "../errors/planetExistError";
 
 export default class MySQLPersistence implements PlanetRepository {
     constructor(
         private readonly pool: Pool
     ) {}
     async addPlanet(planet: Planet): Promise<Planet> {
-        const query = "INSERT INTO users (id, name, description, category, typePlanet, radius, gravity, temperature, atmosphere) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        const query = "INSERT INTO planets (id, name, description, image, category, typePlanet, radius, gravity, temperature, atmosphere, day_length, planet_number, moon_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         const values = [
             planet.id,
             planet.name,
             planet.description,
+            planet.image,
             planet.category,
             planet.typePlanet,
             planet.radius,
             planet.gravity,
             planet.temperature,
-            planet.atmosphere
+            planet.atmosphere,
+            planet.day_length,
+            planet.planet_number,
+            planet.moon_count,
         ];
 
         try {
@@ -32,7 +36,7 @@ export default class MySQLPersistence implements PlanetRepository {
             const mysqlError = error as { code?: string, message?: string };
 
             if (mysqlError.code === 'ER_DUP_ENTRY') {
-                throw new PlanetAlreadyExistsError(planet.name);
+                throw new PlanetExistError(planet.name);
             }
 
             throw new DatabaseError(mysqlError.message || "Error desconocido en la base de datos");
@@ -46,16 +50,24 @@ export default class MySQLPersistence implements PlanetRepository {
 
             const [rows] = await this.pool.execute<RowDataPacket[]>(query);
 
+            if (rows.length === 0) {
+                throw new PlanetExistError("Planetas no encontrados");
+            }
+
             const planets: Planet[] = rows.map(row => ({
                 id: row.id,
                 name: row.name,
                 description: row.description,
+                image: row.image,
                 category: row.category,
                 typePlanet: row.typePlanet,
                 radius: row.radius,
                 gravity: row.gravity,
                 temperature: row.temperature,
-                atmosphere: row.atmosphere
+                atmosphere: row.atmosphere,
+                day_length: row.day_length,
+                planet_number: row.planet_number,
+                moon_count: row.moon_count
             }));
 
             return planets;
@@ -71,7 +83,7 @@ export default class MySQLPersistence implements PlanetRepository {
         const [rows] = await this.pool.execute<RowDataPacket[]>(query, [id]);
 
         if (rows.length === 0) {
-            throw new Error(`Planet with id ${id} not found`);
+            throw new PlanetExistError(`Planet with id ${id} not found`);
         }
 
         const row = rows[0];
@@ -80,12 +92,16 @@ export default class MySQLPersistence implements PlanetRepository {
             id: row.id,
             name: row.name,
             description: row.description,
+            image: row.image,
             category: row.category,
             typePlanet: row.typePlanet,
             radius: row.radius,
             gravity: row.gravity,
             temperature: row.temperature,
-            atmosphere: row.atmosphere
+            atmosphere: row.atmosphere,
+            day_length: row.day_length,
+            planet_number: row.planet_number,
+            moon_count: row.moon_count
         };
 
         return planet;
@@ -95,13 +111,13 @@ export default class MySQLPersistence implements PlanetRepository {
         const today = new Date();
         const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
 
-        const query = "SELECT * FROM planets ORDER BY RAND(?) LIMIT 1";
+        const query = `SELECT * FROM planets ORDER BY RAND(${seed}) LIMIT 1`;
 
         try {
-            const [rows] = await this.pool.execute<RowDataPacket[]>(query, [seed]);
+            const [rows] = await this.pool.query<RowDataPacket[]>(query); 
 
             if (rows.length === 0) {
-                throw new Error("No planets available for recommendation");
+                throw new PlanetExistError("Planeta del dia no encontrado");
             }
 
             const row = rows[0];
@@ -110,12 +126,16 @@ export default class MySQLPersistence implements PlanetRepository {
                 id: row.id,
                 name: row.name,
                 description: row.description,
+                image: row.image,
                 category: row.category,
                 typePlanet: row.typePlanet,
                 radius: row.radius,
                 gravity: row.gravity,
                 temperature: row.temperature,
-                atmosphere: row.atmosphere
+                atmosphere: row.atmosphere,
+                day_length: row.day_length,
+                planet_number: row.planet_number,
+                moon_count: row.moon_count
             };
 
             return planet;

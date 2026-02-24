@@ -1,15 +1,39 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+const invalidError_1 = __importDefault(require("../../errors/invalidError"));
 class Email {
     constructor(value) {
         this.value = value;
     }
-    static isValid(value) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-            throw new Error('Invalid email');
+    static validated(value) {
+        const trimmedValue = value.trim().toLowerCase();
+        if (!this.isValidFormat(trimmedValue)) {
+            throw new invalidError_1.default('El formato del email no es válido.');
         }
-        return new Email(value);
+        if (!this.isDomainAllowed(trimmedValue)) {
+            throw new invalidError_1.default(`El dominio del email no está permitido. Solo se aceptan: ${this.ALLOWED_DOMAINS.join(', ')}`);
+        }
+        return new Email(trimmedValue);
+    }
+    static isValidFormat(value) {
+        const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        return regex.test(value);
+    }
+    static isDomainAllowed(value) {
+        const domain = value.split('@')[1];
+        return this.ALLOWED_DOMAINS.includes(domain);
+    }
+    getValue() {
+        return this.value;
     }
 }
+Email.ALLOWED_DOMAINS = [
+    'gmail.com',
+    'outlook.com',
+    'miempresa.com'
+];
+Email.FORBIDDEN_DOMAINS = ['yopmail.com', 'temp-mail.org'];
 exports.default = Email;

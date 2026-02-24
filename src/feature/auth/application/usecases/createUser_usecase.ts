@@ -3,8 +3,9 @@ import Uuid from "../../domain/entitie/valueObjects/uuid";
 import UserRepository from "../../domain/auth_repository";
 import UuidService from "../service/uuidService";
 import EncryptService from "../service/encryptService";
-import ResponseUser from "../dto/resposeUser";
+import ResponseRegistre from "../dto/responseRegistre";
 import Email from "../../domain/entitie/valueObjects/email";
+import Password from "../../domain/entitie/valueObjects/password";
 
 export default class CreateUserUseCase {
     constructor(
@@ -13,26 +14,29 @@ export default class CreateUserUseCase {
         private readonly encryptService: EncryptService
     ) { }
 
-    async run(name: string, email: string, password: string): Promise<ResponseUser> {
+    async run(name: string, email: string, password: string): Promise<ResponseRegistre> {
         const uuid = this.uuidService.generate();
 
-        const hashedPassword = await this.encryptService.hash(password);
+        const passwordValue = Password.validated(password);
+        const uuidVO = Uuid.validate(uuid);
+        const emailVO = Email.validated(email);
 
-        const uuidValue = Uuid.validate(uuid);
-        const emailValue = Email.isValid(email);
+        const hashedPassword = await this.encryptService.hash(passwordValue.getValue());
+
+        const passwordVO = Password.convert(hashedPassword);    
 
         const user: User = {
-            id: uuidValue,
+            id: uuidVO,
             name,
-            email: emailValue,
-            password: hashedPassword
+            email: emailVO,
+            password: passwordVO
         };
 
         await this.repository.createUser(user);
 
         return {
             status: true,
-            message: 'User created successfully',
+            message: 'Usuario creado exitosamente',
         };
     }
 }

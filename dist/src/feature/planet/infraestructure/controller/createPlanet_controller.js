@@ -21,7 +21,7 @@ class CreatePlanetController {
                     errors: errors.map(e => e.constraints)
                 });
             }
-            const result = await this.useCase.run(dto.name, dto.description, dto.category, dto.typePlanet, dto.radius, dto.gravity, dto.temperature, dto.atmosphere);
+            const result = await this.useCase.run(dto.name, dto.description, dto.image, dto.category, dto.typePlanet, dto.radius, dto.gravity, dto.temperature, dto.atmosphere, dto.day_length, dto.planet_number, dto.moon_count);
             return response.status(200).json(result);
         }
         catch (error) {

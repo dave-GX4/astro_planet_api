@@ -4,13 +4,15 @@ import { plainToInstance } from "class-transformer";
 import RequestLogin from "../validatorDTO/requestLogin";
 import { validate } from "class-validator";
 import AppError from "../errors/appError";
+import InvalidError from "../../domain/errors/invalidError";
+import UserAlreadyExistsError from "../errors/UserAlreadyExistsError";
 
 export default class VerifyUserController {
     constructor(
         private readonly useCase: VerifyUserUseCase,
     ) { }
 
-    async handle(req: Request, res: Response) {
+    async run(req: Request, res: Response) {
         try {
             const dto = plainToInstance(RequestLogin, req.body);
             const errors = await validate(dto);
@@ -30,6 +32,16 @@ export default class VerifyUserController {
 
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json({
+                    status: false,
+                    message: error.message, 
+                });
+            }else if(error instanceof InvalidError){
+                return res.status(400).json({
+                    status: false,
+                    message: error.message, 
+                });
+            }else if(error instanceof UserAlreadyExistsError){
+                return res.status(409).json({
                     status: false,
                     message: error.message, 
                 });
